@@ -1,5 +1,9 @@
 # aiCall
 
+All of aiCall's functions are also part of
+[aiVoiceTools](https://github.com/ai4coo/aiVoiceTools), which also has text to speech, voices and
+transcripts.
+
 Hosts and joins voice calls between computers, records them, and cleans up the recordings, all
 on this computer: no account, no server in between, no upload. Everyone in a call hears everyone
 else; the host can record every voice as its own track, remove background noise with Clean
@@ -33,9 +37,8 @@ Download the file for your computer from the [Releases](https://github.com/ai4co
 page. Each release lists the SHA-256 checksum of every file in `SHA256SUMS`; see
 [CODE-SIGNING-POLICY.md](CODE-SIGNING-POLICY.md) for how to check a download.
 
-**Mac:** open `aiCall-<version>.dmg` and drag **aiCall** into **Applications**. If macOS refuses
-to open it the first time, right-click (or Control-click) the app in Applications, choose
-**Open**, then **Open** again.
+**Mac:** open `aiCall-<version>-mac-arm64.dmg` and drag **aiCall** into **Applications**. The app
+is signed with an Apple Developer ID and notarized by Apple, so it opens like any other app.
 
 **Windows:** run `aiCall-Setup-<version>-vulkan-win-x64.msi` and approve the administrator
 prompt. It installs for all users and adds Start menu
@@ -63,8 +66,8 @@ Only one aiCall runs at a time. Opening it again brings the open window to the f
 
 ## The window
 
-aiCall has one tab, **Call**. The sliders button at the top right opens **Settings**, and the
-question mark opens the help.
+aiCall has one tab, **Call**. The sliders button at the top right opens **Settings**, and
+**Help** in the bar at the bottom opens the help.
 
 Options sit in cards with a small gray heading, and each option is one row: its switch on the
 left, its name, a short gray line on what it does, and its control on the right. An option that
