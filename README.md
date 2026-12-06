@@ -37,18 +37,18 @@ Download the file for your computer from the [Releases](https://github.com/ai4co
 page. Each release lists the SHA-256 checksum of every file in `SHA256SUMS`; see
 [CODE-SIGNING-POLICY.md](CODE-SIGNING-POLICY.md) for how to check a download.
 
-**Mac:** open `aiCall-<version>-mac-arm64.dmg` and drag **aiCall** into **Applications**. The app
+**Mac:** open `aiCall-<version>-build-<n>.dmg` and drag **aiCall** into **Applications**. The app
 is signed with an Apple Developer ID and notarized by Apple, so it opens like any other app.
 
-**Windows:** run `aiCall-Setup-<version>-vulkan-win-x64.msi` and approve the administrator
-prompt. It installs for all users and adds Start menu
-and desktop shortcuts and the firewall rule calls need. A zip of the same build runs without
-installing.
+**Windows:** unzip `aiCall-Setup-<version>-vulkan-win-x64.zip`, run the MSI inside and approve the
+administrator prompt. It installs for all users and adds Start menu and desktop shortcuts and the
+firewall rule calls need.
 
-**Linux:** install the package with apt, which also installs the libraries it needs:
+**Linux** (x86_64, a recent distribution with glibc 2.43 or newer): install the package with apt,
+which also installs the libraries it needs:
 
 ```
-cd ~/Downloads; sudo apt install ./aicall_<version>_amd64.deb
+cd ~/Downloads; sudo apt install ./aicall-vulkan_<version>_amd64.deb
 ```
 
 **Audio devices for App Input and Browser Input (Mac and Windows):** the first time aiCall starts
@@ -75,7 +75,8 @@ only matters while another is on sits indented under it and is hidden while that
 Options most people never change are under **Advanced**, closed until you open it.
 
 The bar at the bottom has **Record**, **Help** and **Open folder** (the save folder), the status
-line, and the microphone light.
+line, the microphone light, and the **Record** light, which blinks green twice a second
+(**Recording**) while the call is being recorded, on the host and on every guest.
 
 ## Calls
 
@@ -86,8 +87,8 @@ is no echo removal, so speakers would send the others their own voices back.
 
 **Hosting a call**
 
-1. Turn on **Host**. The app picks a new random port (10,000 to 65,535), asks the router to open
-   it (UPnP, then PCP, then NAT-PMP) and finds this computer's Internet address. The port stays
+1. Turn on **Host**. The app uses port 7171 (UDP), or a new random port (10,000 to 65,535) when
+   7171 is in use on this computer, asks the router to open it (UPnP, then PCP, then NAT-PMP) and finds this computer's Internet address. The port stays
    open while Host is on and closes when Host turns off or the app quits.
 2. Send the address shown (like `203.0.113.5:47100/k7m2q9ab`) to the others yourself, by text
    message for example. **Copy** puts it on the clipboard. The part after the slash is a one-time
@@ -96,13 +97,20 @@ is no echo removal, so speakers would send the others their own voices back.
    as "Host"; a name you typed is kept. To end the call, turn Host off (guests turn **Join**
    off).
 
+Once the call is going, the arrow at the right end of the **Host a call** heading folds the card
+to its Host row, as turning Host off would, but the call keeps going: the addresses, Call a
+guest, App Input, Browser Input, Local guest and the recording rows hide until you press the
+arrow again. Pressing **Record** folds it too, and Stop opens it again. A guest's **Join a call** card has the same
+arrow while in a call. Each card opens again when its call ends.
+
 Behind a router the address shown is the outside (Internet) address. On the same local network,
 most routers can't reach their own outside address from inside, so send the local address shown
 under it instead (it has its own **Copy**).
 
 If the router's own Internet address is in the range providers share among customers
 (carrier-grade NAT, 100.64.0.0/10), no port can be opened and the tab says this computer can't
-host; you can still join other people's calls. If the router reports a private address, or one
+host; you can still join other people's calls, or call guests who wait for you (see
+**When the host can't be reached** below). If the router reports a private address, or one
 that differs from what the Internet sees, another router (often the provider's modem) may sit
 in front of it: the tab notes this, and if callers from outside get no answer, forward the UDP
 port on that one too, or turn on its bridge or passthrough mode. If the router has UPnP, PCP and
@@ -110,7 +118,7 @@ NAT-PMP turned off, forward a port on the router yourself and turn on **Use my o
 Settings with that port.
 
 On Windows, the setup program adds a Windows Firewall rule ("aiCall calls") that lets
-aiCall receive calls on any port. A copy run from the zip has no such rule: the Host a call card
+aiCall receive calls on any port. If the rule is missing, the Host a call card
 says so, and calls need aicall.exe allowed in Windows Security under "Allow an app through
 firewall".
 
@@ -121,8 +129,9 @@ A second person at the host's computer can join the call on a USB headset of the
 microphone** and **Guest headphones**: the headset's own, not yours. The guest joins once Host is
 on and both are chosen, and is in the sessions list like anyone calling in: their own track,
 recording and level meter, and their headphones play everyone but themselves. The headset is
-remembered for next time. The guest's sound cards are fixed while they are in the call; turn Local
-guest off to change them (not while a take is on or its recordings are being saved). A Bluetooth
+remembered for next time. The guest's microphone and headphones can be changed during the call
+and during a recording, the same way as yours; the guest's name is fixed while they are in the
+call. A Bluetooth
 headset drops to a lower-quality mode while its microphone is open, so a USB or wired headset
 sounds better.
 
@@ -192,6 +201,118 @@ Type **Your name**, turn on **Join** in **Join a call**, paste the address the h
 **Host address** and press **Call Remote**. If nothing answers within 15 seconds, the status line
 says so, with what to check. Turning **Join** off leaves the call. Host is off while you are in someone else's call.
 
+**When the host can't be reached** below). If the router reports a private address, or one
+that differs from what the Internet sees, another router (often the provider's modem) may sit
+in front of it: the tab notes this, and if callers from outside get no answer, forward the UDP
+port on that one too, or turn on its bridge or passthrough mode. If the router has UPnP, PCP and
+NAT-PMP turned off, forward a port on the router yourself and turn on **Use my own port** in
+Settings with that port.
+
+On Windows, the setup program adds a Windows Firewall rule ("aiCall calls") that lets
+aiCall receive calls on any port. If the rule is missing, the Host a call card
+says so, and calls need aivoicetools.exe allowed in Windows Security under "Allow an app through
+firewall".
+
+**A local guest on their own headset**
+
+A second person at the host's computer can join the call on a USB headset of their own. In the
+**Host a call** card, with Host on, turn on **Local guest**, type the **Guest name** and pick the **Guest
+microphone** and **Guest headphones**: the headset's own, not yours. The guest joins once Host is
+on and both are chosen, and is in the sessions list like anyone calling in: their own track,
+recording and level meter, and their headphones play everyone but themselves. The headset is
+remembered for next time. The guest's microphone and headphones can be changed during the call
+and during a recording, the same way as yours; the guest's name is fixed while they are in the
+call. A Bluetooth
+headset drops to a lower-quality mode while its microphone is open, so a USB or wired headset
+sounds better.
+
+**Other apps in the call: App Input and Browser Input**
+
+Two other apps on the host's computer can join the call, each with its own track and recording:
+**App Input** (a jingle player, a music player, an AI voice app) and **Browser Input** (a web
+browser, for example someone on a web call or a page that plays sound). The two work the same way,
+each with its own pair of audio devices. aiCall carries these devices (**aiCall
+Devices**). It installs them the first time it starts, and on every start it checks their version
+and updates them when a newer copy came with the app. The Mac asks for your password and Windows
+asks for administrator approval, and the sound stops for a moment while they install. On Linux
+nothing is installed and nothing asks for approval: while an input is on, the app makes its devices
+itself in PipeWire (the sound system of current Linux desktops), and they go away when it turns off
+or the app quits.
+
+In the **Host a call** card, with Host on, the **App Input** and **Browser Input** rows come first.
+Turn one on and its name row appears under it (**App Input name**, **Browser Input name**): type
+what everyone sees for that sound. The level meter on the row shows what the app plays. These
+devices appear in other apps (on a Mac and on Linux each pair while its switch is on, and Full Mix
+while either is on; on Windows whenever the driver is installed):
+
+- **aiVT App Feed** and **aiVT Browser Feed**: audio coming into aiCall. Choose one as the
+  other app's speaker or output; what the app plays joins the call.
+- **aiVT App Mix** and **aiVT Browser Mix**: audio going out of aiCall. Choose the matching
+  one as that app's microphone or input. It carries everyone in the call except that app's own
+  sound, so the app and the browser hear each other.
+- **aiVT Full Mix**: audio going out of aiCall, for a recorder. It carries the whole call,
+  both inputs included.
+
+Three examples:
+
+- **An AI voice app as a guest.** In the AI app, set the speaker to **aiVT App Feed** and the
+  microphone to **aiVT App Mix**. It hears everyone in the call and answers into the call, and
+  never hears its own voice back.
+- **Someone on a web call.** In the browser's call page, set the speaker to **aiVT Browser Feed**
+  and the microphone to **aiVT Browser Mix**. The person on the web call hears everyone else and
+  joins the call as one more guest.
+- **An external recorder for a backup recording.** In the recorder, set the input to **aiVT Full
+  Mix**. It records the whole call, every guest and both inputs included.
+
+Each input joins once Host is on. An app with no device setting of its own uses the computer's
+default output: choose its Feed in the sound settings while it plays. The devices are mono, 48 kHz.
+They never become your default speakers or microphone.
+
+To remove aiCall Devices, press **Remove app audio driver** in Settings, Call (turn App
+Input and Browser Input off first). aiCall then leaves them off until you press **Install app audio driver**
+there. On a Mac you can also run this in Terminal:
+
+```
+sudo rm -rf /Library/Audio/Plug-Ins/HAL/aiCallDevices.driver; sudo pkgutil --forget com.taketwopartners.aivoicetools.devices; sudo killall coreaudiod
+```
+
+On Windows the devices are a small audio driver. Until it has a Microsoft signature, Windows loads
+it only on a computer in test mode; aiCall says so in Settings instead of installing it.
+To install or remove it by hand, open a command prompt as administrator in the **devices** folder
+next to aiCall.exe and run:
+
+```
+aivoicetools-devices-setup.exe install aivoicetools_devices.inf
+aivoicetools-devices-setup.exe remove aivoicetools_devices.inf
+```
+
+**Joining a call**
+
+Type **Your name**, turn on **Join** in **Join a call**, paste the address the host sent into
+**Host address** and press **Call Remote**. If nothing answers within 15 seconds, the status line
+says so, with what to check. Turning **Join** off leaves the call. Host is off while you are in someone else's call.
+
+**When the host can't be reached**
+
+Only one of the two computers needs a port that can be reached from the Internet. If the host
+can't be reached (a phone on cellular, or a provider that shares one address among customers),
+the guest can wait for the host to call instead:
+
+1. The guest turns on **Join**, then **Wait for host**. Like Host, this picks a port (or the one
+   from **Use my own port** in Settings), asks the router to open it, and shows an address with a
+   one-time code (like `203.0.113.7:51200/p3q4r5s6`) with **Copy**, plus a local address for the
+   same network. The guest sends it to the host.
+2. The host, with **Host** on, pastes it into **Call a guest** and presses **Call**. The line
+   under it says when the guest answered, or why not.
+
+From then on the call is the same as one the guest dialed: the guest is in the sessions list,
+starts muted, records and uploads its track, chats, and can be removed. Both computers still
+prove they hold the code, so a computer that finds the guest's open port can't pose as the host.
+The guest's port takes no one else once the host is in, and closes when the call ends; turning
+**Wait for host** (or **Join**) off stops waiting. A host can call several waiting guests, and
+others can still dial in as usual. If neither computer can be reached, no call can be made:
+aiCall uses no server in the middle.
+
 **Sessions**
 
 The sessions list shows who is in the call (grayed out when not connected). The host's computer
@@ -209,17 +330,46 @@ Compression that person's own computer says it applies to its microphone (it is 
 before sending). Beside each **Mute** switch a meter shows that
 session's live level: your own microphone on your row, each voice as heard here on the others.
 
+On the host's computer each guest's row has a **Kick** button just right of their name. Press
+it, then press **Kick now?** within a few seconds to confirm. The guest is disconnected and sees "The host
+removed you from the call." Their row goes away, and the call goes on for everyone else. A
+removed guest cannot join again from the same Internet address, even with the token, until you
+turn Host off (turning Host on again makes a new address and token anyway). Anyone else who
+joins from that same address, such as a second guest on the same home network, is refused too.
+Kicking the **Local guest**, **App Input** or **Browser Input** turns its switch in the Host a
+call card off; turn it on again to bring it back (seats on the host's own computer are never
+refused).
+If you kick a guest while recording, their voice up to that moment stays in the take: it is
+taken from the call copy the host's computer keeps of each guest, so it has call quality rather
+than the guest's own microphone recording. If you kick a guest after Stop while the host still
+waits for their recording, that recording is left out and the take's note says so; their call
+copy stays in the take's folder.
+
 Each session also has a **Volume** slider (-24 to +12 dB, 0 dB to start) to turn that person up
-or down so everyone is about as loud, a **Noise Gate** slider (-50 to -20 dB, -30 dB to start),
+or down so everyone is about as loud, a **Noise Gate** slider (-50 to -20 dB, -35 dB to start),
 which fades out sound quieter than its level, never above the voice itself: the gate measures
 each input's noise floor and speech level as it goes, and for a quiet microphone (such as a
 low line input) it opens 12 dB under that speech instead, though never closer than 6 dB to the
-noise floor, so the level chosen can never take out the speech, and a **Compression** switch (2:1, never over
--3 dB), the last two the same as for speech made in the app. Only the host's computer sets them, for every session
-including its own; a remote sees its own. The host's computer remembers them by name: when a
+noise floor, so the level chosen can never take out the speech. Only the host's computer sets
+them, for every session including its own; a remote sees its own. Compression is one switch for
+everyone: **Compression** in Settings, Sound (2:1, never over -3 dB). It is still applied to
+each person's own track, and the host's setting is used for every guest.
+The host's computer remembers Volume and Noise Gate by name: when a
 name it has set them for is in the call again (App Input and Browser Input included), it gets the same
 settings back, even after the app restarts; a new name starts at the defaults. They apply to the live sound everyone hears, and to
 each voice in the multitrack WAV (below); the single recordings keep the microphone as it was.
+
+**Chat**
+
+Under the sessions list, while you are in a call, a **Chat** box lets everyone in the call (the
+host and every guest) send short text messages that everyone sees. Type in the box at the bottom
+and press **Send** or Enter. Each line shows when it arrived, who wrote it and the text; long
+lines wrap to the window, and the list scrolls up and down, keeping the newest line in view.
+The chat grows to fill the room left in the window, so folding the cards above gives it more.
+Web links (starting with `http://` or `https://`) are underlined: click one to open it in your
+browser. A message can be up to 1,000 characters. The chat starts empty when you join and is
+gone from the window when the call ends. A guest whose host runs an older version without chat sees a note instead of the
+box; a guest on an older version stays in the call without the chat.
 
 **Recording a call**
 
@@ -272,6 +422,10 @@ recording started):
 - `<time>-mono.mp3`, with **Merged Mono** on: made every time beside the mono WAV, the same mix
   as an MP3 (mono, 128 kbit/s, the app's own encoder). With Merged Mono off there is no mono mix,
   so no MP3 either.
+- `<time>-chat.txt`: the call's chat, when anyone wrote in it, saved at Stop. It holds the lines
+  since the call began (or since the last recording stopped), one per message: the clock time,
+  the place in the recording (`00:01:23`, or `before` for a line sent before Record), the name
+  and the text.
 
 The switches in the **Host a call** card on the Call tab, under the addresses (shown while Host is
 on), choose what is made. **Multi Master** (on to start) makes the
@@ -304,7 +458,15 @@ levels too.
 **Sound cards**
 
 **Microphone** and **Headphones** pick the sound cards for calls (the system's default unless
-chosen); a change applies to the next call. Calls send 48 kHz mono voice, encoded with Opus.
+chosen). They can be changed at any time, during a call and during a recording: the call
+switches to the new card at once without dropping. Your recording keeps going through the
+switch; the moment between the old card closing and the new one starting is recorded as
+silence, so the recording keeps its length and stays lined up with everyone else's. Cards with
+another sample rate or more channels are turned into 48 kHz mono.
+
+If the microphone or headphones in use are unplugged during a call, the call goes on with the
+system's default and the You card says so in orange; once the chosen card is plugged in again,
+the call goes back to it. Calls send 48 kHz mono voice, encoded with Opus.
 
 ## Settings
 
@@ -315,8 +477,10 @@ chosen); a change applies to the next call. Calls send 48 kHz mono voice, encode
   recordings go), and **Debug log**, which writes each call step's result, time and levels to
   `aicall.log`; **Open File** opens the log.
 - **Sound**: **High-pass filter**, which takes out rumble below the voice from your microphone
-  before anything else.
-- **Call**: the call port (**Use my own port** for a router you set up by hand) and **App audio
+  before anything else, and **Compression** (2:1, ceiling -3 dB, off to start), one switch for
+  every seat of a call you host, applied to each person's own track.
+- **Call**: the call port (7171 unless it is in use; **Use my own port**, default 7171, for a
+  router you set up by hand) and **App audio
   driver**, which installs, updates or removes aiCall's audio devices.
 - **License** and **About**: the license, the version, build and commit, and Donate.
 

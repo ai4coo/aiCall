@@ -3,12 +3,12 @@
 aiCall is built with the open source software listed below. Each build carries the full license texts in `THIRD-PARTY-LICENSES.txt`:
 
 - **Mac:** inside the app, at `aiCall.app/Contents/Resources/THIRD-PARTY-LICENSES.txt`
-- **Windows:** next to `aicall.exe`, in the zip and in the install folder
+- **Windows:** next to `aicall.exe`, in the install folder
 - **Linux:** `/usr/share/doc/aicall/THIRD-PARTY-LICENSES.txt`
 
 The Voice Isolator model used by Clean Audio is not part of the download. The app fetches it the first time it is needed; its license is listed under Credits in the [README](README.md#credits) and its notice is below.
 
-This list is for aiCall 0.5.6 and has 464 entries.
+This list is for aiCall 0.5.8 and has 464 entries.
 
 | Component | Version | License | Used on |
 |---|---|---|---|

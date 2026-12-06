@@ -14,7 +14,7 @@ anywhere else are not ours.
 | Build | Signature |
 |---|---|
 | Mac (`.dmg`) | `aiCall.app` and the aiCall audio plug-in inside it are signed with an Apple Developer ID certificate, with the hardened runtime, and the app is notarized by Apple. |
-| Windows (`.msi` and `.zip`) | Not signed. Windows may show "Windows protected your PC" or "Unknown publisher" the first time; choose **More info**, then **Run anyway**. |
+| Windows (`.zip` holding the `.msi` installer) | Not signed. Windows may show "Windows protected your PC" or "Unknown publisher" the first time; choose **More info**, then **Run anyway**. |
 | Linux (`.deb`) | Not signed. Install it with `sudo apt install ./<file>.deb`. |
 
 To see the signature on a Mac after installing:
