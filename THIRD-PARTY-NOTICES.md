@@ -6,9 +6,9 @@ aiCall is built with the open source software listed below. Each build carries t
 - **Windows:** next to `aicall.exe`, in the install folder
 - **Linux:** `/usr/share/doc/aicall/THIRD-PARTY-LICENSES.txt`
 
-The Voice Isolator model used by Clean Audio is not part of the download. The app fetches it the first time it is needed; its license is listed under Credits in the [README](README.md#credits) and its notice is below.
+The Voice Isolator model used by Clean Audio and OpenAI's Whisper models used for subtitles (MIT) are not part of the download. The app fetches them the first time they are needed; their licenses are listed under Credits in the [README](README.md#credits) and the Voice Isolator notice is below.
 
-This list is for aiCall 0.5.8 and has 464 entries.
+This list is for aiCall 0.5.10 and has 464 entries.
 
 | Component | Version | License | Used on |
 |---|---|---|---|

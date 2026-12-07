@@ -6,8 +6,10 @@ messages and recordings you choose to share in a call (see [Calls](#calls)).
 
 ## What stays on your computer
 
-- Your recordings: each take's WAV and MP3 files, in the save folder you chose.
-- Settings, the downloaded Clean Audio model and the log file (`aicall.log`), all in the app's own
+- Your recordings: each take's WAV and MP3 files, and the subtitles (`.srt`) made from them on this
+  computer, in the save folder you chose. The speech to text runs on this computer; no audio is
+  sent anywhere to make the subtitles.
+- Settings, the downloaded Clean Audio and speech-to-text models and the log file (`aicall.log`), all in the app's own
   folders (see [Where things are kept](README.md#where-things-are-kept)).
 
 ## What goes over the internet
@@ -15,13 +17,15 @@ messages and recordings you choose to share in a call (see [Calls](#calls)).
 - **Hugging Face:** the first time **Clean Audio** is needed, the app downloads the Voice Isolator
   model from [Hugging Face](https://huggingface.co). The request asks only for the model files.
   Like any download, Hugging Face sees your computer's internet address. Their own
-  [privacy policy](https://huggingface.co/privacy) covers what they do with that.
+  [privacy policy](https://huggingface.co/privacy) covers what they do with that. In the same way,
+  when **Subtitles** is on (or you download the model ahead of time in Settings), the app downloads
+  OpenAI's Whisper speech-to-text model files from Hugging Face.
 - **Calls:** only while you host or join a call (see below).
 - **Links you click:** the Donate heart and QR code open PayPal, and the model link in Help opens
   Hugging Face, in your browser. The app itself sends nothing to either.
 
-The app does not check for updates. Once the Clean Audio model is downloaded (or if you never use
-Clean Audio), the app needs the internet only for calls.
+The app does not check for updates. Once the Clean Audio and Subtitles models are downloaded (or if
+you use neither), the app needs the internet only for calls.
 
 ## Calls
 
@@ -58,6 +62,7 @@ computer and send nothing anywhere. See [Calls](README.md#calls) for how to remo
 ## Changes
 
 If a later version changes any of this, this page will say so with that release. This page was
-updated for 0.5.8, which adds the call chat and Wait for host.
+updated for 0.5.10, which adds subtitles made on this computer (0.5.8 added the call chat and
+Wait for host).
 
 Questions: open an issue on this repository.

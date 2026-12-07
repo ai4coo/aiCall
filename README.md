@@ -7,19 +7,24 @@ transcripts.
 Hosts and joins voice calls between computers, records them, and cleans up the recordings, all
 on this computer: no account, no server in between, no upload. Everyone in a call hears everyone
 else; the host can record every voice as its own track, remove background noise with Clean
-Audio, even out the loudness, and save a multitrack WAV, a mono mix and an MP3.
+Audio, even out the loudness, and save a multitrack WAV, a mono mix, an MP3 and subtitles
+(.srt) of what each person said.
 
 aiCall is the call part of [aiVoiceTools](https://github.com/ai4coo/aiVoiceTools) on its own: the same Call tab and sound settings, without
-speech, voices or transcripts. The two apps can call each other.
+speech, voices or a Transcribe tab. Its speech to text is used only for the subtitles of call
+recordings. The two apps can call each other.
 
 Runs on a Mac with Apple Silicon (M1 or later) and macOS 14 or later, on 64-bit Windows, and on
 64-bit Linux (a .deb package for Debian and Ubuntu). Clean Audio uses the graphics card through
 Metal on a Mac and Vulkan on Windows and Linux (any recent graphics card), and the CPU without
-one. There is no CUDA build of aiCall.
+one; so do the subtitles. There is no CUDA build of aiCall.
 
 <!-- toc -->
 **Contents**
 
+- [What's new in 0.5.9.1](#whats-new-in-0591)
+- [What's new in 0.5.9](#whats-new-in-059)
+- [What's new in 0.5.8](#whats-new-in-058)
 - [Install](#install)
 - [The window](#the-window)
 - [Calls](#calls)
@@ -27,25 +32,73 @@ one. There is no CUDA build of aiCall.
 - [Where things are kept](#where-things-are-kept)
 - [Advanced topics](#advanced-topics)
   - [Running a second copy](#running-a-second-copy)
+- [Future features](#future-features)
 - [License](#license)
 - [Credits](#credits)
 <!-- /toc -->
 
+## What's new in 0.5.9.1
+
+- **Subtitles need a GPU:** on a computer without a graphics card or a strong built-in GPU,
+  Settings, **Subtitles** is grayed out and off, with the note "No GPU found".
+
+## What's new in 0.5.9
+
+- **Subtitles for call recordings:** after each recording, an `.srt` for each person and one
+  with everyone, made on this computer by speech to text. Turn it on or off, and download the
+  model ahead of time, in Settings, **Subtitles**. It needs a GPU (a Mac, a graphics card or a
+  strong built-in GPU). See [Calls](#calls).
+- **Call several waiting guests** from the same **Call a guest** row.
+
+## What's new in 0.5.8
+
+The full list is in the [release notes](https://github.com/ai4coo/aiCall/releases).
+
+- **Call chat:** text chat under the sessions list for the host and every guest, up to 1,000
+  characters a message, with clickable web links. It fills the room left in the window and is
+  saved with each recording as `<time>-chat.txt`. See [Calls](#calls).
+- **Call a guest / Wait for host:** when the host can't be reached from the Internet, the guest
+  waits and the host calls it, so only one of the two computers needs an open port.
+- **Port 7171 by default:** Host uses UDP port 7171, or a random port when 7171 is taken; **Use
+  my own port** in Settings starts at 7171 too.
+- **Kick** sits right of each guest's name. A kicked Local guest, App Input or Browser Input has
+  its switch turned off, so it can be turned on again.
+- **Fold the call cards:** an arrow on the **Host a call** and **Join a call** headings folds the
+  card while the call goes on. **Record** folds the Host card and **Stop** opens it again.
+- **Switch microphone and headphones mid-call,** even while recording, without dropping. If one is
+  unplugged, the call falls back to the system default and goes back when it returns.
+- **No more stuck takes:** a guest's recording that makes no progress for 60 seconds after Stop
+  is taken from the host's call copy instead.
+- **One Compression switch** in Settings, Sound, for every seat (still applied to each person's
+  own track). **Noise Gate** starts at -35 dB.
+- **Meters** for App Input and Browser Input show the app's sound before Mute, so they move while
+  muted. The **Record** light in the bottom row blinks while a call is recorded, and **Open
+  folder** opens the last recording again.
+- **New release files:** Windows comes as a zipped MSI and Linux as a Vulkan deb. See
+  [Install](#install).
+
 ## Install
 
 Download the file for your computer from the [Releases](https://github.com/ai4coo/aiCall/releases/latest)
-page. Each release lists the SHA-256 checksum of every file in `SHA256SUMS`; see
-[CODE-SIGNING-POLICY.md](CODE-SIGNING-POLICY.md) for how to check a download.
+page. Each release has three files (and `SHA256SUMS`, their SHA-256 checksums):
 
-**Mac:** open `aiCall-<version>-build-<n>.dmg` and drag **aiCall** into **Applications**. The app
-is signed with an Apple Developer ID and notarized by Apple, so it opens like any other app.
+| Computer | File |
+| --- | --- |
+| Mac (Apple silicon) | `aiCall-<version>-build-<n>.dmg` |
+| Windows | `aiCall-Setup-<version>-vulkan-win-x64.zip` |
+| Linux | `aicall-vulkan_<version>_amd64.deb` |
 
-**Windows:** unzip `aiCall-Setup-<version>-vulkan-win-x64.zip`, run the MSI inside and approve the
-administrator prompt. It installs for all users and adds Start menu and desktop shortcuts and the
-firewall rule calls need.
+See [CODE-SIGNING-POLICY.md](CODE-SIGNING-POLICY.md) for how to check a download.
 
-**Linux** (x86_64, a recent distribution with glibc 2.43 or newer): install the package with apt,
-which also installs the libraries it needs:
+**Mac:** open `aiCall-<version>-build-<n>.dmg` and drag **aiCall** into **Applications**. The app is signed
+with a Developer ID and notarized by Apple, so it opens like any other app.
+
+**Windows:** unzip `aiCall-Setup-<version>-vulkan-win-x64.zip`, run the MSI inside and approve
+the administrator prompt. It installs for all users and adds Start menu and desktop shortcuts and
+the firewall rule calls need.
+
+**Linux** (x86_64, glibc 2.43 or newer; Ubuntu 22.04 and 24.04 are too old): install the
+package with apt, which also installs the libraries it needs:
 
 ```
 cd ~/Downloads; sudo apt install ./aicall-vulkan_<version>_amd64.deb
@@ -66,8 +119,8 @@ Only one aiCall runs at a time. Opening it again brings the open window to the f
 
 ## The window
 
-aiCall has one tab, **Call**. The sliders button at the top right opens **Settings**, and
-**Help** in the bar at the bottom opens the help.
+aiCall has one tab, **Call**. The sliders button at the top right opens **Settings** (press it
+again to go back to Call), and **Help** in the bar at the bottom opens the help.
 
 Options sit in cards with a small gray heading, and each option is one row: its switch on the
 left, its name, a short gray line on what it does, and its control on the right. An option that
@@ -150,7 +203,8 @@ or the app quits.
 
 In the **Host a call** card, with Host on, the **App Input** and **Browser Input** rows come first.
 Turn one on and its name row appears under it (**App Input name**, **Browser Input name**): type
-what everyone sees for that sound. The level meter on the row shows what the app plays. These
+what everyone sees for that sound. The level meter on the row shows what the app plays, before
+Mute, so it moves while the input is muted too. These
 devices appear in other apps (on a Mac and on Linux each pair while its switch is on, and Full Mix
 while either is on; on Windows whenever the driver is installed):
 
@@ -201,97 +255,6 @@ Type **Your name**, turn on **Join** in **Join a call**, paste the address the h
 **Host address** and press **Call Remote**. If nothing answers within 15 seconds, the status line
 says so, with what to check. Turning **Join** off leaves the call. Host is off while you are in someone else's call.
 
-**When the host can't be reached** below). If the router reports a private address, or one
-that differs from what the Internet sees, another router (often the provider's modem) may sit
-in front of it: the tab notes this, and if callers from outside get no answer, forward the UDP
-port on that one too, or turn on its bridge or passthrough mode. If the router has UPnP, PCP and
-NAT-PMP turned off, forward a port on the router yourself and turn on **Use my own port** in
-Settings with that port.
-
-On Windows, the setup program adds a Windows Firewall rule ("aiCall calls") that lets
-aiCall receive calls on any port. If the rule is missing, the Host a call card
-says so, and calls need aivoicetools.exe allowed in Windows Security under "Allow an app through
-firewall".
-
-**A local guest on their own headset**
-
-A second person at the host's computer can join the call on a USB headset of their own. In the
-**Host a call** card, with Host on, turn on **Local guest**, type the **Guest name** and pick the **Guest
-microphone** and **Guest headphones**: the headset's own, not yours. The guest joins once Host is
-on and both are chosen, and is in the sessions list like anyone calling in: their own track,
-recording and level meter, and their headphones play everyone but themselves. The headset is
-remembered for next time. The guest's microphone and headphones can be changed during the call
-and during a recording, the same way as yours; the guest's name is fixed while they are in the
-call. A Bluetooth
-headset drops to a lower-quality mode while its microphone is open, so a USB or wired headset
-sounds better.
-
-**Other apps in the call: App Input and Browser Input**
-
-Two other apps on the host's computer can join the call, each with its own track and recording:
-**App Input** (a jingle player, a music player, an AI voice app) and **Browser Input** (a web
-browser, for example someone on a web call or a page that plays sound). The two work the same way,
-each with its own pair of audio devices. aiCall carries these devices (**aiCall
-Devices**). It installs them the first time it starts, and on every start it checks their version
-and updates them when a newer copy came with the app. The Mac asks for your password and Windows
-asks for administrator approval, and the sound stops for a moment while they install. On Linux
-nothing is installed and nothing asks for approval: while an input is on, the app makes its devices
-itself in PipeWire (the sound system of current Linux desktops), and they go away when it turns off
-or the app quits.
-
-In the **Host a call** card, with Host on, the **App Input** and **Browser Input** rows come first.
-Turn one on and its name row appears under it (**App Input name**, **Browser Input name**): type
-what everyone sees for that sound. The level meter on the row shows what the app plays. These
-devices appear in other apps (on a Mac and on Linux each pair while its switch is on, and Full Mix
-while either is on; on Windows whenever the driver is installed):
-
-- **aiVT App Feed** and **aiVT Browser Feed**: audio coming into aiCall. Choose one as the
-  other app's speaker or output; what the app plays joins the call.
-- **aiVT App Mix** and **aiVT Browser Mix**: audio going out of aiCall. Choose the matching
-  one as that app's microphone or input. It carries everyone in the call except that app's own
-  sound, so the app and the browser hear each other.
-- **aiVT Full Mix**: audio going out of aiCall, for a recorder. It carries the whole call,
-  both inputs included.
-
-Three examples:
-
-- **An AI voice app as a guest.** In the AI app, set the speaker to **aiVT App Feed** and the
-  microphone to **aiVT App Mix**. It hears everyone in the call and answers into the call, and
-  never hears its own voice back.
-- **Someone on a web call.** In the browser's call page, set the speaker to **aiVT Browser Feed**
-  and the microphone to **aiVT Browser Mix**. The person on the web call hears everyone else and
-  joins the call as one more guest.
-- **An external recorder for a backup recording.** In the recorder, set the input to **aiVT Full
-  Mix**. It records the whole call, every guest and both inputs included.
-
-Each input joins once Host is on. An app with no device setting of its own uses the computer's
-default output: choose its Feed in the sound settings while it plays. The devices are mono, 48 kHz.
-They never become your default speakers or microphone.
-
-To remove aiCall Devices, press **Remove app audio driver** in Settings, Call (turn App
-Input and Browser Input off first). aiCall then leaves them off until you press **Install app audio driver**
-there. On a Mac you can also run this in Terminal:
-
-```
-sudo rm -rf /Library/Audio/Plug-Ins/HAL/aiCallDevices.driver; sudo pkgutil --forget com.taketwopartners.aivoicetools.devices; sudo killall coreaudiod
-```
-
-On Windows the devices are a small audio driver. Until it has a Microsoft signature, Windows loads
-it only on a computer in test mode; aiCall says so in Settings instead of installing it.
-To install or remove it by hand, open a command prompt as administrator in the **devices** folder
-next to aiCall.exe and run:
-
-```
-aivoicetools-devices-setup.exe install aivoicetools_devices.inf
-aivoicetools-devices-setup.exe remove aivoicetools_devices.inf
-```
-
-**Joining a call**
-
-Type **Your name**, turn on **Join** in **Join a call**, paste the address the host sent into
-**Host address** and press **Call Remote**. If nothing answers within 15 seconds, the status line
-says so, with what to check. Turning **Join** off leaves the call. Host is off while you are in someone else's call.
-
 **When the host can't be reached**
 
 Only one of the two computers needs a port that can be reached from the Internet. If the host
@@ -306,11 +269,13 @@ the guest can wait for the host to call instead:
    under it says when the guest answered, or why not.
 
 From then on the call is the same as one the guest dialed: the guest is in the sessions list,
-starts muted, records and uploads its track, chats, and can be removed. Both computers still
+starts muted, records and uploads its track, chats, and can be kicked. Both computers still
 prove they hold the code, so a computer that finds the guest's open port can't pose as the host.
 The guest's port takes no one else once the host is in, and closes when the call ends; turning
-**Wait for host** (or **Join**) off stops waiting. A host can call several waiting guests, and
-others can still dial in as usual. If neither computer can be reached, no call can be made:
+**Wait for host** (or **Join**) off stops waiting. A host can call several waiting guests one after
+another from the same row: the box clears once a call is on its way, so paste the next address
+and press **Call** again; each guest keeps its own line under the row, and those already in stay
+in. Others can still dial in as usual. If neither computer can be reached, no call can be made:
 aiCall uses no server in the middle.
 
 **Sessions**
@@ -342,8 +307,7 @@ refused).
 If you kick a guest while recording, their voice up to that moment stays in the take: it is
 taken from the call copy the host's computer keeps of each guest, so it has call quality rather
 than the guest's own microphone recording. If you kick a guest after Stop while the host still
-waits for their recording, that recording is left out and the take's note says so; their call
-copy stays in the take's folder.
+waits for their recording, the take uses their call copy instead, and the take's note says so.
 
 Each session also has a **Volume** slider (-24 to +12 dB, 0 dB to start) to turn that person up
 or down so everyone is about as loud, a **Noise Gate** slider (-50 to -20 dB, -35 dB to start),
@@ -387,7 +351,10 @@ folder of their own inside the save folder, named after when the recording start
 **Stop** ends the recording; the call stays connected. Each guest's computer then sends its
 recording to the host on its own, in 1 MB parts, each checked on arrival; a broken-off sending
 picks up where it stopped, and the whole file is checked before it is kept. The **Recording**
-column shows Waiting, then Saved.
+column shows Waiting, then Saved. If a guest's recording makes no progress for 60 seconds (or the
+guest leaves or gives up), the host stops waiting and uses that guest's call copy, so the take
+still finishes; the take's note says so. A guest the host heard nothing of is left out, with a
+note.
 
 Hanging up (turning **Join** off) is grayed out while recording, and after Stop until the recordings are safe: for a
 guest until the host has its recording, and for the host (with Host off) until every guest's
@@ -396,7 +363,7 @@ own copy stays in its recording folder.
 
 On the host, a **Finishing** row under the Host switch shows what happens after Stop: whose
 recording it is waiting for, then each step on the recordings (Clean Audio, Normalize Loudness,
-and the multitrack and mono files), with a bar and about how long is left. The status
+the multitrack and mono files, and the subtitles), with a bar and about how long is left. The status
 bar shows the same. The time left is learned from each recording this computer finishes.
 
 Once every recording is in, the recording's folder on the host has (`<time>` is when the
@@ -410,6 +377,12 @@ recording started):
   file of its own, never read-only even when the backup is), then Clean Audio (when on), that
   session's Noise Gate and Compression as they were during the recording, and Normalize Loudness
   (when on) are applied to it, in that order;
+- `<time>-<name>.srt` for each session, with **Subtitles** on in Settings: what that person
+  said, from speech to text, timed to their own recording; a line with no speech under it
+  (something the model made up out of silence, such as "Thank you.") is left out;
+- `<time>-multi.srt`, with **Subtitles** and **Multi Master** on: everyone's subtitles together
+  in time order, each line starting with the person's name in brackets, timed to the multitrack
+  WAV;
 - `<time>-multi.wav`: every voice in one file, one mono channel each (the host first, then the
   guests in the order they joined, then App Input and Browser Input), lined up in time, 48 kHz 24-bit, each channel named after
   its session (in an iXML chunk, which most audio editors read). Each channel is that
@@ -429,11 +402,12 @@ recording started):
 
 The switches in the **Host a call** card on the Call tab, under the addresses (shown while Host is
 on), choose what is made. **Multi Master** (on to start) makes the
-multitrack WAV; with it off, only each person's own WAV is kept. **Merged Mono** makes the mono mix and shows only while Multi Master is on.
+multitrack WAV and the combined subtitles; with it off, only each person's own WAV and subtitles
+are kept. **Merged Mono** makes the mono mix and shows only while Multi Master is on.
 **Clean Audio** (off to start) runs each person's recording, the host's own included, through
 the Voice Isolator once every recording is in, before anything else is made from it: background
 noise, music and echo are removed and the voice is kept. It works on each `<time>-<name>.wav`, never on the backup, so the multitrack WAV and the mono mix are both made from clean
-voices. It uses the GPU (the CPU without one), and the model (256 MB) is downloaded into the
+voices, and the subtitles are made from them too. It uses the GPU (the CPU without one), and the model (256 MB) is downloaded into the
 models folder the first time. A recording that cannot be cleaned is kept as recorded, and the
 Call tab says why. Cleaning only ever takes out noise: a quiet recording (a low line input) is
 brought up for the cleaner and back down after, and when the cleaned recording would have lost
@@ -455,6 +429,11 @@ Loudness, the multitrack and the mono mix) write to `aicall.log` in the app's da
 any step that fails always, and with Settings > **Debug log** on, each step's result, time and
 levels too.
 
+The subtitles are made after Hang up opens, so the call can end while they are being made; the
+Call tab says when they are saved. The first time, the speech-to-text model is downloaded first
+(unless it was downloaded in Settings), and the tab says why if there are no subtitles. The
+model is unloaded again once the subtitles are written, so the graphics card is left to calls.
+
 **Sound cards**
 
 **Microphone** and **Headphones** pick the sound cards for calls (the system's default unless
@@ -470,8 +449,9 @@ the call goes back to it. Calls send 48 kHz mono voice, encoded with Opus.
 
 ## Settings
 
-**Settings** opens from the sliders button at the top right. Its cards are **General**,
-**Sound**, **Call**, **License** and **About**.
+**Settings** opens from the sliders button at the top right; press it again to go back to
+Call. Its cards are **General**,
+**Sound**, **Call**, **Subtitles**, **License** and **About**.
 
 - **General**: **Theme** (Auto, Dark, Light; Auto follows the system), **Save folder** (where
   recordings go), and **Debug log**, which writes each call step's result, time and levels to
@@ -482,13 +462,22 @@ the call goes back to it. Calls send 48 kHz mono voice, encoded with Opus.
 - **Call**: the call port (7171 unless it is in use; **Use my own port**, default 7171, for a
   router you set up by hand) and **App audio
   driver**, which installs, updates or removes aiCall's audio devices.
+- **Subtitles**: **Subtitles** (on to start) writes the `.srt` files after each recording. It
+  needs a GPU: a Mac, a graphics card, or one of the few strong built-in GPUs. Without one the switch is grayed out and off, with the note "No GPU found", since
+  speech to text on the CPU is slower than the recording and gets words wrong. While
+  it is on, **Speech-to-text model** shows the model and whether it is downloaded, with
+  **Download** (and **Cancel** while it downloads). The model is OpenAI's **Whisper
+  large-v3-turbo** (1.6 GB) on a graphics card and **Whisper small** (970 MB) on the CPU; it is
+  fetched once, from Settings or after the first recording that needs it. The language is found
+  on its own, and the text is tidied (repeated phrases, fillers such as "uh" and "um", doubled
+  words).
 - **License** and **About**: the license, the version, build and commit, and Donate.
 
 ## Where things are kept
 
 - Settings: `~/Library/Application Support/aiCall/settings.toml` (Windows
   `%APPDATA%\aiCall\data`, Linux `~/.local/share/aicall`)
-- The Clean Audio model: the `models` folder beside it
+- The Clean Audio and speech-to-text models: the `models` folder beside it
 - Recordings: the save folder (Settings, General), one folder for each take
 
 To remove the app completely, delete it from Applications and delete the
@@ -505,11 +494,20 @@ A second, separate copy (for trying a new version beside the everyday one) start
 `$env:AICALL_HOME = "C:\test-home"; .\aicall.exe`; on a Mac:
 `AICALL_HOME=~/test-home /Applications/aiCall.app/Contents/MacOS/aicall`.
 
+## Future features
+
+Planned for later, not in the app yet.
+
+- **IPv6 calls:** Host would listen on IPv6 as well as IPv4 and show both addresses, so a guest
+  can paste either. With IPv6 there is no address sharing (NAT), so more computers could host,
+  but most home routers and phone carriers block incoming IPv6 until it is allowed. IPv4 stays
+  the fallback. Calls are IPv4 only for now.
+
 ## License
 
 aiCall is licensed under MIT + Commons Clause (see [LICENSE](LICENSE)), with Take Two Partners, LLC as
-licensor and copyright holder. The Clean Audio model weights come under their own license,
-listed in Credits below.
+licensor and copyright holder. The Clean Audio and speech-to-text model weights come under their own
+licenses, listed in Credits below.
 
 ## Credits
 
@@ -519,6 +517,11 @@ listed in Credits below.
   in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md#inworld-voice-isolator-notice)). The weights are downloaded from
   Hugging Face when first needed. The engine is our own, written in Rust on ggml, and its output
   matches the reference implementation's.
+- **Speech to text (Subtitles):** OpenAI's [Whisper](https://github.com/openai/whisper) models
+  (MIT). The app downloads OpenAI's own published weights from Hugging Face (for example
+  `openai/whisper-large-v3-turbo`: its `model.safetensors`, `config.json`,
+  `generation_config.json` and `tokenizer.json`), not a copy converted by someone else, and reads
+  them with our own engine, written in Rust on ggml.
 - **Tensor library:** [ggml](https://github.com/ggml-org/ggml) (MIT), from the tree in
   [Breeze-TTS-2.cpp](https://github.com/HoppouAI/Breeze-TTS-2.cpp) by HoppouAI (Apache License
   2.0), with the changes listed in
