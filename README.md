@@ -17,7 +17,7 @@ recordings. The two apps can call each other.
 Runs on a Mac with Apple Silicon (M1 or later) and macOS 14 or later, on 64-bit Windows, and on
 64-bit Linux (a .deb package for Debian and Ubuntu). Clean Audio uses the graphics card through
 Metal on a Mac and Vulkan on Windows and Linux (any recent graphics card), and the CPU without
-one; so do the subtitles. There is no CUDA build of aiCall.
+one. The subtitles use the same GPU and are made only on a GPU. There is no CUDA build of aiCall.
 
 <!-- toc -->
 **Contents**
@@ -26,11 +26,13 @@ one; so do the subtitles. There is no CUDA build of aiCall.
 - [What's new in 0.5.9](#whats-new-in-059)
 - [What's new in 0.5.8](#whats-new-in-058)
 - [Install](#install)
+  - [Pre-release limitation: Windows with Secure Boot on](#pre-release-limitation-windows-with-secure-boot-on)
 - [The window](#the-window)
 - [Calls](#calls)
 - [Settings](#settings)
 - [Where things are kept](#where-things-are-kept)
 - [Advanced topics](#advanced-topics)
+  - [LiveStream to an Icecast server](#livestream-to-an-icecast-server)
   - [Running a second copy](#running-a-second-copy)
 - [Future features](#future-features)
 - [License](#license)
@@ -112,8 +114,24 @@ On every later start the app compares the installed devices with the copy it car
 them only when they differ. **App audio driver** in Settings, Call installs or removes them by
 hand. The devices are aiCall's own, so they sit beside aiVoiceTools' devices on a computer that
 has both. The MSI has them as the option **App audio driver**, on by default; leave it out on a
-computer with Secure Boot on. On Linux nothing is installed: the app makes the devices itself
-through PipeWire while App Input or Browser Input is on.
+computer with Secure Boot on (see
+[Pre-release limitation: Windows with Secure Boot on](#pre-release-limitation-windows-with-secure-boot-on)).
+On Linux nothing is installed: the app makes the devices itself through PipeWire while App Input
+or Browser Input is on.
+
+### Pre-release limitation: Windows with Secure Boot on
+
+**This applies to pre-release builds only.** In pre-releases the Windows app audio driver is
+test-signed, and Windows does not load a test-signed driver while Secure Boot is on. A driver
+signed by Microsoft is planned before the release, and then this limitation goes away.
+
+On a Windows computer with Secure Boot on, a pre-release loses only **App Input** and **Browser
+Input** (other apps joining a call through the aiCall devices). Everything else works: hosting
+and joining calls, guests, the Local guest, recording and subtitles. The app does not try to
+install the driver there. Where App Input and Browser Input would be, the Call tab says
+**Unavailable: Secure Boot is on**, with no Install devices button, and Settings, Call says the same
+on the **App audio driver** row. If Secure Boot is off but Windows test signing is off, the message
+says **Unavailable: Windows test signing is off** instead.
 
 Only one aiCall runs at a time. Opening it again brings the open window to the front.
 
@@ -239,8 +257,11 @@ there. On a Mac you can also run this in Terminal:
 sudo rm -rf /Library/Audio/Plug-Ins/HAL/aiCallDevices.driver; sudo pkgutil --forget com.taketwopartners.aicall.devices; sudo killall coreaudiod
 ```
 
-On Windows the devices are a small audio driver. Until it has a Microsoft signature, Windows loads
-it only on a computer in test mode; aiCall says so in Settings instead of installing it.
+On Windows the devices are a small audio driver. Until it has a Microsoft signature (pre-releases),
+Windows loads it only on a computer in test mode, which Secure Boot does not allow; aiCall then
+says **Unavailable: Secure Boot is on** (or that test signing is off) on the Call tab and in
+Settings instead of installing it. See
+[Pre-release limitation: Windows with Secure Boot on](#pre-release-limitation-windows-with-secure-boot-on).
 To install or remove it by hand, open a command prompt as administrator in the **devices** folder
 next to aiCall.exe and run:
 
@@ -331,7 +352,9 @@ and press **Send** or Enter. Each line shows when it arrived, who wrote it and t
 lines wrap to the window, and the list scrolls up and down, keeping the newest line in view.
 The chat grows to fill the room left in the window, so folding the cards above gives it more.
 Web links (starting with `http://` or `https://`) are underlined: click one to open it in your
-browser. A message can be up to 1,000 characters. The chat starts empty when you join and is
+browser. A message can be up to 1,000 characters, on one line (line breaks become spaces, and
+hidden characters that change how text shows are dropped). The window keeps the last 500 lines.
+A guest can't take the name `Host` or the host's own name. The chat starts empty when you join and is
 gone from the window when the call ends. A guest whose host runs an older version without chat sees a note instead of the
 box; a guest on an older version stays in the call without the chat.
 
@@ -359,7 +382,8 @@ note.
 Hanging up (turning **Join** off) is grayed out while recording, and after Stop until the recordings are safe: for a
 guest until the host has its recording, and for the host (with Host off) until every guest's
 recording is saved. A guest whose recording could not be sent after five tries may hang up; its
-own copy stays in its recording folder.
+own copy stays in its recording folder (for App Input, Browser Input and a guest seat on the host's
+own computer, in the temporary staging folder the message names).
 
 On the host, a **Finishing** row under the Host switch shows what happens after Stop: whose
 recording it is waiting for, then each step on the recordings (Clean Audio, Normalize Loudness,
@@ -396,7 +420,8 @@ recording started):
   as an MP3 (mono, 128 kbit/s, the app's own encoder). With Merged Mono off there is no mono mix,
   so no MP3 either.
 - `<time>-chat.txt`: the call's chat, when anyone wrote in it, saved at Stop. It holds the lines
-  since the call began (or since the last recording stopped), one per message: the clock time,
+  since the call began (or since the last recording stopped; at most the last 500 before Record,
+  and every line during the recording), one per message: the clock time,
   the place in the recording (`00:01:23`, or `before` for a line sent before Record), the name
   and the text.
 
@@ -422,7 +447,7 @@ recording with sharp peaks still reaches the target. It runs after Clean Audio a
 before the multitrack WAV and the mono mix are made, so they both use the evened
 recordings, and each person's Noise Gate level moves with their recording, so it still sits as
 far under the voice. A very quiet recording (someone who stayed muted) is turned up by at most
-24 dB, so room noise does not become as loud as speech. Only each `<time>-<name>.wav` (and the mono mix) is changed, never a backup and never the live call. A recording with no sound in it is left as it is.
+24 dB, so room noise does not become as loud as speech. Only each `<time>-<name>.wav` (and the mono mix) is changed, never a backup and never the live call. A recording with no sound in it is left as it is; one too short to measure (under 0.4 s) keeps its level but still has its peaks held at or under -1 dBTP.
 The steps after the call (the copies, Clean Audio, the Noise Gate and Compression, Normalize
 Loudness, the multitrack and the mono mix) write to `aicall.log` in the app's data folder
 (on Windows `%APPDATA%\aiCall\data\aicall.log`), in lines starting with `call:`:
@@ -432,7 +457,32 @@ levels too.
 The subtitles are made after Hang up opens, so the call can end while they are being made; the
 Call tab says when they are saved. The first time, the speech-to-text model is downloaded first
 (unless it was downloaded in Settings), and the tab says why if there are no subtitles. The
-model is unloaded again once the subtitles are written, so the graphics card is left to calls.
+subtitles of one take are made at a time: a take stopped while another's are still being made
+waits its turn, and the model is unloaded again once the last waiting take's subtitles are
+written, so the graphics card is left to calls.
+
+**LiveStream**
+
+**LiveStream** (off to start, at the bottom of the **Host a call** card) sends the call live to
+an Icecast server of your own while you host: your voice and everyone you hear, mixed to one
+mono track, as MP3 (128 kbit/s, 48 kHz). Turn it on, then fill in the rows under it:
+
+- **Server**: the server's address and port, for example `stream.example.com:8000` (8000 when
+  no port is given). A whole address such as `http://stream.example.com:8000/live` also works.
+- **Mount**: where listeners find the stream, for example `/live`.
+- **Username**: the server's source login, `source` unless the server set another.
+- **Password**: the server's source password.
+
+The light beside the switch is green while the stream is going out, orange while it connects,
+and red when it is not streaming, with the reason under the switch (a wrong password, a mount
+point already in use, a server that cannot be reached). The stream starts once your call is
+open and stops when Host is turned off or LiveStream is switched off. If the connection drops,
+the app tries again by itself, waiting a little longer after each failed try (up to 30 s).
+The call itself never waits on the stream: when the connection is too slow, sound is left out
+of the stream, never out of the call. While you type in a box, the stream keeps its old
+settings; it moves to the new ones when you click away. Listeners hear the call about as you
+do, with each guest's Noise Gate, Volume and Compression; muted voices are silent there too.
+See [LiveStream to an Icecast server](#livestream-to-an-icecast-server) for the details.
 
 **Sound cards**
 
@@ -464,10 +514,13 @@ Call. Its cards are **General**,
   driver**, which installs, updates or removes aiCall's audio devices.
 - **Subtitles**: **Subtitles** (on to start) writes the `.srt` files after each recording. It
   needs a GPU: a Mac, a graphics card, or one of the few strong built-in GPUs. Without one the switch is grayed out and off, with the note "No GPU found", since
-  speech to text on the CPU is slower than the recording and gets words wrong. While
+  speech to text on the CPU is slower than the recording and gets words wrong. When the device
+  is set to the CPU (`"device": "cpu"` in the settings file, or `AICALL_DEVICE=cpu`), the switch
+  is grayed out too, with the note "The device is set to the CPU", and no subtitles are made; it
+  keeps its setting for when the GPU is used again. While
   it is on, **Speech-to-text model** shows the model and whether it is downloaded, with
   **Download** (and **Cancel** while it downloads). The model is OpenAI's **Whisper
-  large-v3-turbo** (1.6 GB) on a graphics card and **Whisper small** (970 MB) on the CPU; it is
+  large-v3-turbo** (1.6 GB), or a model already downloaded; it is
   fetched once, from Settings or after the first recording that needs it. The language is found
   on its own, and the text is tidied (repeated phrases, fillers such as "uh" and "um", doubled
   words).
@@ -479,11 +532,40 @@ Call. Its cards are **General**,
   `%APPDATA%\aiCall\data`, Linux `~/.local/share/aicall`)
 - The Clean Audio and speech-to-text models: the `models` folder beside it
 - Recordings: the save folder (Settings, General), one folder for each take
+- The LiveStream password, once typed: `livestream-password.txt` in the same folder as the
+  settings, readable by you only (see
+  [LiveStream to an Icecast server](#livestream-to-an-icecast-server))
 
 To remove the app completely, delete it from Applications and delete the
 `~/Library/Application Support/aiCall` folder.
 
 ## Advanced topics
+
+### LiveStream to an Icecast server
+
+LiveStream sends the call to an Icecast server you run or rent; the app never runs a server
+itself. It connects the way Icecast 2.4 and later expect a source: an HTTP `PUT` to the mount
+point with your username and password (Basic login), `Content-Type: audio/mpeg` and these
+stream details:
+
+- `ice-name`: the app's name and "LiveStream"
+- `ice-public: 0`, so the server does not list the stream in public directories
+- `ice-audio-info`: 1 channel, 48000 Hz, 128 kbit/s
+
+If the server does not take `PUT` (an older Icecast), the app tries the older `SOURCE` request
+once. Only plain connections are made (no `https`), so use the server's plain source port,
+usually 8000. On the server, the source password is `<source-password>` in `icecast.xml`, or a
+`<mount>` of its own with `<username>` and `<password>` for one mount point only.
+
+What goes out is the same mix you hear plus your own voice as the others hear it, so it is
+mono 48 kHz like the call, encoded as MP3 by the app's own encoder at 128 kbit/s. When the app
+has nothing new to send for a moment (a headphone card was lost), it sends silence, so the
+server keeps the stream open.
+
+The password is kept in `livestream-password.txt` in the app's data folder, readable by your
+user only; it is never in the settings file and never written to the log. Emptying the
+Password box deletes the file. Each connect, drop and retry is written to `aicall.log`
+(in lines starting with `call:`): problems always, the rest with Settings > **Debug log** on.
 
 ### Running a second copy
 
