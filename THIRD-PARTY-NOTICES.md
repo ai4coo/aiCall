@@ -8,7 +8,7 @@ aiCall is built with the open source software listed below. Each build carries t
 
 The Voice Isolator model used by Clean Audio and OpenAI's Whisper models used for subtitles (MIT) are not part of the download. The app fetches them the first time they are needed; their licenses are listed under Credits in the [README](README.md#credits) and the Voice Isolator notice is below.
 
-This list is for aiCall 0.5.13 and has 464 entries.
+This list is for aiCall 0.6.0 and has 464 entries.
 
 | Component | Version | License | Used on |
 |---|---|---|---|
@@ -494,6 +494,7 @@ aiCall includes Breeze-TTS-2.cpp by HoppouAI (Apache License 2.0) from commit `2
 - On Windows, the Vulkan backend is skipped when no Vulkan driver is present, and the shader tool builds in short folders.
 - A Vulkan kernel for the Mamba-1 selective scan was added.
 - The server's MP3 encoder build steps were removed.
+- On AMD's own driver (Windows), a dedicated Radeon card keeps every buffer in its own memory instead of system memory the card reads over PCIe; `GGML_VK_ALLOW_HOST_VISIBLE_VIDMEM` turns this off.
 
 ## Inworld Voice Isolator notice
 

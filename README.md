@@ -367,7 +367,14 @@ in (48 kHz, 24-bit mono WAV), silent while muted, straight to `<time>-<name>-bac
 is never changed afterwards for any reason; someone who joins during
 the recording is recorded from then on. The host's computer also keeps a copy of each guest as
 heard in the call ("call copy"), in case a guest's own recording never arrives; it stays after
-the guest's own recording is in, to compare or delete by hand. Each recording's files go in a
+the guest's own recording is in, to compare or delete by hand. Each guest's computer keeps both
+sides of the call too: its own `<time>-<name>-backup.wav`, which stays after it is sent to the
+host, and `<time>-<name>-incoming.wav`, the call as that guest heard it (the host, App Input,
+Browser Input, local guests and the other guests, mixed as they played there; 48 kHz 24-bit
+mono). The incoming copy is the ordinary call sound the guest already gets, not a better copy
+sent for it, so it sounds like the call did; it is a backup only and is not sent anywhere. App
+Input, Browser Input and a guest seat on the host's own computer make no incoming copy, since the
+host's folder already has everything. Each recording's files go in a
 folder of their own inside the save folder, named after when the recording started
 (`2026-11-25 06-10-00`); on the Call tab, **Open folder** opens the last recording's folder.
 
@@ -396,7 +403,10 @@ recording started):
 - `<time>-<name>-backup.wav` for each session (the host, every guest, App Input and Browser
   Input): its microphone as recorded, with no Volume, Noise Gate or Compression (only the
   High-pass filter, when it is on in Settings). It is written once and never changed: every
-  other file below is made from it;
+  other file below is made from it. A guest whose name has letters outside plain ASCII
+  (accents, Korean and so on) also has its session number in its file names, such as
+  `<time>-<name> 3-backup.wav`, since macOS treats differently written forms of a letter as
+  one file name;
 - `<time>-<name>.wav` for each session: the finished voice. It starts as a copy of its backup (a
   file of its own, never read-only even when the backup is), then Clean Audio (when on), that
   session's Noise Gate and Compression as they were during the recording, and Normalize Loudness
