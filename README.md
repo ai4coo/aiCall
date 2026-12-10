@@ -69,6 +69,13 @@ The full list is in the [release notes](https://github.com/ai4coo/aiCall/release
   card while the call goes on. **Record** folds the Host card and **Stop** opens it again.
 - **Switch microphone and headphones mid-call,** even while recording, without dropping. If one is
   unplugged, the call falls back to the system default and goes back when it returns.
+- **Channel list for audio interfaces:** an interface with more than two inputs shows a channel
+  list right of the microphone, with the interface's own channel names on a Mac (for example
+  "5: Analog 1"). Only that channel is heard (channel 1 to start), so the interface's other inputs
+  and loopback channels never reach the call. **Headphones** on such an interface get a pair list
+  the same way (1-2 to start, or All channels): the call plays on that pair only, for example 3-4
+  when your headphones are fed from outputs 3 and 4. Both are kept for each device and can be
+  changed during a call.
 - **No more stuck takes:** a guest's recording that makes no progress for 60 seconds after Stop
   is taken from the host's call copy instead.
 - **One Compression switch** in Settings, Sound, for every seat (still applied to each person's
@@ -147,7 +154,10 @@ Options most people never change are under **Advanced**, closed until you open i
 
 The bar at the bottom has **Record**, **Help** and **Open folder** (the save folder), the status
 line, the microphone light, and the **Record** light, which blinks green twice a second
-(**Recording**) while the call is being recorded, on the host and on every guest.
+(**Recording**) while the call is being recorded, on the host and on every guest. After it, the
+**Busy** light is gray, then green and blinking from a recording's **Stop** until its last file
+is made (the recordings gathered, Clean Audio, the multitrack, mono and MP3 files, and the last
+subtitles). Keep the computer on until it goes gray; hover over it for the step running now.
 
 ## Calls
 
@@ -200,7 +210,10 @@ A second person at the host's computer can join the call on a USB headset of the
 microphone** and **Guest headphones**: the headset's own, not yours. The guest joins once Host is
 on and both are chosen, and is in the sessions list like anyone calling in: their own track,
 recording and level meter, and their headphones play everyone but themselves. The headset is
-remembered for next time. The guest's microphone and headphones can be changed during the call
+remembered for next time. On an audio interface the guest can share yours on other channels:
+pick the guest's own mic channel and headphones pair in the lists right of **Guest microphone**
+and **Guest headphones** (for example you on input 1 and outputs 3-4, the guest on input 5 and
+outputs 7-8); each of you keeps your own choice. The guest's microphone and headphones can be changed during the call
 and during a recording, the same way as yours; the guest's name is fixed while they are in the
 call. A Bluetooth
 headset drops to a lower-quality mode while its microphone is open, so a USB or wired headset
@@ -393,9 +406,11 @@ own copy stays in its recording folder (for App Input, Browser Input and a guest
 own computer, in the temporary staging folder the message names).
 
 On the host, a **Finishing** row under the Host switch shows what happens after Stop: whose
-recording it is waiting for, then each step on the recordings (Clean Audio, Normalize Loudness,
-the multitrack and mono files, and the subtitles), with a bar and about how long is left. The status
-bar shows the same. The time left is learned from each recording this computer finishes.
+recording it is waiting for, then each step on the recordings (Clean Audio, Noise Gate and
+Compression, Normalize Loudness, the multitrack and mono files, the MP3, and the subtitles), with a
+bar and about how long is left: for the step running now, and, when more steps follow, for all of
+them ("about 30 s left (about 6 min for all steps)"). The status bar shows the same. The time left
+is learned from each recording this computer finishes.
 
 Once every recording is in, the recording's folder on the host has (`<time>` is when the
 recording started):
@@ -465,8 +480,9 @@ any step that fails always, and with Settings > **Debug log** on, each step's re
 levels too.
 
 The subtitles are made after Hang up opens, so the call can end while they are being made; the
-Call tab says when they are saved. The first time, the speech-to-text model is downloaded first
-(unless it was downloaded in Settings), and the tab says why if there are no subtitles. The
+Call tab says when they are saved. The speech-to-text models download by themselves while
+Subtitles is on; if none is here yet at the first recording, Cohere Nano is downloaded first, and
+the tab says why if there are no subtitles. The
 subtitles of one take are made at a time: a take stopped while another's are still being made
 waits its turn, and the model is unloaded again once the last waiting take's subtitles are
 written, so the graphics card is left to calls.
@@ -501,7 +517,16 @@ chosen). They can be changed at any time, during a call and during a recording: 
 switches to the new card at once without dropping. Your recording keeps going through the
 switch; the moment between the old card closing and the new one starting is recorded as
 silence, so the recording keeps its length and stays lined up with everyone else's. Cards with
-another sample rate or more channels are turned into 48 kHz mono.
+another sample rate are turned into 48 kHz mono. A stereo microphone is mixed into one channel;
+an audio interface with more than two inputs shows a channel list right of **Microphone** (and of
+**Guest microphone**), and only that channel is heard, channel 1 unless you pick another. On a
+Mac the list shows the names the interface gives its channels (the names in Audio MIDI Setup).
+All of an interface's inputs are never mixed together: its loopback channels carry what the
+computer plays, so the others in the call would hear themselves. The channel is kept for each
+device and can be changed during a call and a recording. **Headphones** on an interface with
+more than two outputs show a pair list right of them (and of **Guest headphones**): the call
+plays the same mono sound on that pair only, 1-2 unless you pick another pair or **All
+channels**.
 
 If the microphone or headphones in use are unplugged during a call, the call goes on with the
 system's default and the You card says so in orange; once the chosen card is plugged in again,
@@ -529,10 +554,11 @@ Call. Its cards are **General**,
   is grayed out too, with the note "The device is set to the CPU", and no subtitles are made; it
   keeps its setting for when the GPU is used again. While
   it is on, **Speech-to-text model** shows the model and whether it is downloaded, with
-  **Download** (and **Cancel** while it downloads). The model is OpenAI's **Whisper
-  large-v3-turbo** (1.6 GB), or a model already downloaded; it is
-  fetched once, from Settings or after the first recording that needs it. The language is found
-  on its own, and the text is tidied (repeated phrases, fillers such as "uh" and "um", doubled
+  **Download** (and **Cancel** while it downloads). The model is **Cohere 2B (Faster/Accurate)** (4.3 GB, the
+  most accurate); both Cohere models download by themselves while Subtitles is on (Cohere Nano,
+  915 MB, first), and Nano makes the subtitles until 2B is downloaded. A model is fetched once.
+  A language Cohere does not write (set in the settings file) uses Whisper Large v3 (translations). The
+  language is found on its own, and the text is tidied (repeated phrases, fillers such as "uh" and "um", doubled
   words).
 - **License** and **About**: the license, the version, build and commit, and Donate.
 
@@ -609,11 +635,13 @@ licenses, listed in Credits below.
   in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md#inworld-voice-isolator-notice)). The weights are downloaded from
   Hugging Face when first needed. The engine is our own, written in Rust on ggml, and its output
   matches the reference implementation's.
-- **Speech to text (Subtitles):** OpenAI's [Whisper](https://github.com/openai/whisper) models
-  (MIT). The app downloads OpenAI's own published weights from Hugging Face (for example
-  `openai/whisper-large-v3-turbo`: its `model.safetensors`, `config.json`,
-  `generation_config.json` and `tokenizer.json`), not a copy converted by someone else, and reads
-  them with our own engine, written in Rust on ggml.
+- **Speech to text (Subtitles):** Cohere Transcribe 2 by Cohere, Apache 2.0
+  ([2B](https://huggingface.co/CohereLabs/cohere-transcribe-2.0),
+  [Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano); notice in
+  [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)), and for other languages OpenAI's
+  [Whisper](https://github.com/openai/whisper) large-v3 (MIT). The app downloads their own
+  published weights from Hugging Face, not a copy converted by someone else, and reads them with
+  our own engines, written in Rust on ggml.
 - **Tensor library:** [ggml](https://github.com/ggml-org/ggml) (MIT), from the tree in
   [Breeze-TTS-2.cpp](https://github.com/HoppouAI/Breeze-TTS-2.cpp) by HoppouAI (Apache License
   2.0), with the changes listed in

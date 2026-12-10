@@ -19,8 +19,9 @@ switch on.
   model from [Hugging Face](https://huggingface.co). The request asks only for the model files.
   Like any download, Hugging Face sees your computer's internet address. Their own
   [privacy policy](https://huggingface.co/privacy) covers what they do with that. In the same way,
-  when **Subtitles** is on (or you download the model ahead of time in Settings), the app downloads
-  OpenAI's Whisper speech-to-text model files from Hugging Face.
+  while **Subtitles** is on (or when you download a model ahead of time in Settings), the app downloads
+  the Cohere Transcribe 2 speech-to-text models (Cohere Nano first, then Cohere 2B) from Hugging Face,
+  and OpenAI's Whisper Large v3 for a language Cohere does not write.
 - **Calls:** only while you host or join a call (see below).
 - **LiveStream:** only when you switch it on while hosting a call, the app sends the call's mixed
   sound (your voice and everyone you hear) as MP3 to the Icecast server address you typed, with
@@ -69,7 +70,7 @@ computer and send nothing anywhere. See [Calls](README.md#calls) for how to remo
 ## Changes
 
 If a later version changes any of this, this page will say so with that release. This page was
-updated for 0.5.13, which adds LiveStream (0.5.10 added subtitles made on this computer, and 0.5.8
-the call chat and Wait for host).
+updated for 0.6.2, where subtitles use the Cohere models (0.5.13 added LiveStream, 0.5.10 subtitles
+made on this computer, and 0.5.8 the call chat and Wait for host).
 
 Questions: open an issue on this repository.
