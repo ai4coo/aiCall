@@ -22,6 +22,7 @@ one. The subtitles use the same GPU and are made only on a GPU. There is no CUDA
 <!-- toc -->
 **Contents**
 
+- [What's new in 0.6](#whats-new-in-06)
 - [What's new in 0.5.9.1](#whats-new-in-0591)
 - [What's new in 0.5.9](#whats-new-in-059)
 - [What's new in 0.5.8](#whats-new-in-058)
@@ -38,6 +39,20 @@ one. The subtitles use the same GPU and are made only on a GPU. There is no CUDA
 - [License](#license)
 - [Credits](#credits)
 <!-- /toc -->
+
+## What's new in 0.6
+
+The full list is in the [release notes](https://github.com/ai4coo/aiCall/releases).
+
+- **A light beside each person's Noise Gate** shows red while the gate fades their sound out and
+  gray while the sound passes. The Noise Gate goes from -50 to -30 dB and starts at -40 dB.
+- **Call audio no longer turns garbled after a short dropout:** the playback buffer waits a
+  little longer when the sound runs dry.
+- **Record shows a running timer** at the right of its row; after Stop it shows the take's length.
+- **Settings > Text size** (Small, Default, Large, Larger) grows or shrinks everything in the
+  window, and the window fits itself to the size.
+- **Headphone volume** row, combined subtitles named `<time>-mono.srt` with Merged Mono, a
+  **File Cleanup** setting, and the silent microphone warnings are gone.
 
 ## What's new in 0.5.9.1
 
@@ -79,7 +94,7 @@ The full list is in the [release notes](https://github.com/ai4coo/aiCall/release
 - **No more stuck takes:** a guest's recording that makes no progress for 60 seconds after Stop
   is taken from the host's call copy instead.
 - **One Compression switch** in Settings, Sound, for every seat (still applied to each person's
-  own track). **Noise Gate** starts at -35 dB.
+  own track). **Noise Gate** starts at -40 dB.
 - **Meters** for App Input and Browser Input show the app's sound before Mute, so they move while
   muted. The **Record** light in the bottom row blinks while a call is recorded, and **Open
   folder** opens the last recording again.
@@ -181,7 +196,9 @@ is no echo removal, so speakers would send the others their own voices back.
 Once the call is going, the arrow at the right end of the **Host a call** heading folds the card
 to its Host row, as turning Host off would, but the call keeps going: the addresses, Call a
 guest, App Input, Browser Input, Local guest and the recording rows hide until you press the
-arrow again. Pressing **Record** folds it too, and Stop opens it again. A guest's **Join a call** card has the same
+arrow again. Pressing **Record** folds it too, and Stop opens it again. While a take records, a
+timer (H:MM:SS) at the right of the Record row shows how long it has run; after Stop it shows the
+take's length. A guest's **Join a call** card has the same
 arrow while in a call. Each card opens again when its call ends.
 
 Behind a router the address shown is the outside (Internet) address. On the same local network,
@@ -326,7 +343,9 @@ over 15%, and red at once after a second with no sound at all. Hovering over it 
 the numbers: packets lost, the round trip to the host, jitter (how unevenly packets arrive)
 and how long this computer holds that voice before playing it, and the Volume, Noise Gate and
 Compression that person's own computer says it applies to its microphone (it is applied there,
-before sending). Beside each **Mute** switch a meter shows that
+before sending). That hold grows by itself when packets start arriving unevenly and shrinks
+again after calm stretches, so after a bad stretch (red, then yellow) the sound clears on its own
+once the link is good again. Beside each **Mute** switch a meter shows that
 session's live level: your own microphone on your row, each voice as heard here on the others.
 
 On the host's computer each guest's row has a **Kick** button just right of their name. Press
@@ -344,7 +363,7 @@ than the guest's own microphone recording. If you kick a guest after Stop while 
 waits for their recording, the take uses their call copy instead, and the take's note says so.
 
 Each session also has a **Volume** slider (-24 to +12 dB, 0 dB to start) to turn that person up
-or down so everyone is about as loud, a **Noise Gate** slider (-50 to -20 dB, -35 dB to start),
+or down so everyone is about as loud, a **Noise Gate** slider (-50 to -30 dB, -40 dB to start),
 which fades out sound quieter than its level, never above the voice itself: the gate measures
 each input's noise floor and speech level as it goes, and for a quiet microphone (such as a
 low line input) it opens 12 dB under that speech instead, though never closer than 6 dB to the
@@ -356,6 +375,8 @@ The host's computer remembers Volume and Noise Gate by name: when a
 name it has set them for is in the call again (App Input and Browser Input included), it gets the same
 settings back, even after the app restarts; a new name starts at the defaults. They apply to the live sound everyone hears, and to
 each voice in the multitrack WAV (below); the single recordings keep the microphone as it was.
+The light right of each Noise Gate is red while the gate fades that person's sound out and gray
+while the sound passes (and while muted).
 
 **Chat**
 
@@ -429,9 +450,10 @@ recording started):
 - `<time>-<name>.srt` for each session, with **Subtitles** on in Settings: what that person
   said, from speech to text, timed to their own recording; a line with no speech under it
   (something the model made up out of silence, such as "Thank you.") is left out;
-- `<time>-multi.srt`, with **Subtitles** and **Multi Master** on: everyone's subtitles together
-  in time order, each line starting with the person's name in brackets, timed to the multitrack
-  WAV;
+- `<time>-multi.srt`, or `<time>-mono.srt` with **Merged Mono** on (to match the mono WAV and
+  MP3), with **Subtitles** and **Multi Master** on: everyone's subtitles together in time order,
+  each line starting with the person's name in brackets, timed to the multitrack WAV (and the
+  mono mix, which shares its clock);
 - `<time>-multi.wav`: every voice in one file, one mono channel each (the host first, then the
   guests in the order they joined, then App Input and Browser Input), lined up in time, 48 kHz 24-bit, each channel named after
   its session (in an iXML chunk, which most audio editors read). Each channel is that
@@ -454,6 +476,13 @@ The switches in the **Host a call** card on the Call tab, under the addresses (s
 on), choose what is made. **Multi Master** (on to start) makes the
 multitrack WAV and the combined subtitles; with it off, only each person's own WAV and subtitles
 are kept. **Merged Mono** makes the mono mix and shows only while Multi Master is on.
+**File Cleanup** (Settings > Call, off to start) keeps only a take's main files once everything
+after Stop is saved, subtitles included: with Merged Mono on, `<time>-mono.mp3` and
+`<time>-mono.srt`; with Multi Master on and Merged Mono off, `<time>-multi.wav` and
+`<time>-multi.srt`; every other file of the take is deleted. With Multi Master off, each
+person's `<time>-<name>.wav` and `.srt` are kept and only the backups and call copies are
+deleted. Nothing is deleted when a file to keep was not saved (for example, the subtitles
+failed), and the Call tab says so. Off keeps every file, as before.
 **Clean Audio** (off to start) runs each person's recording, the host's own included, through
 the Voice Isolator once every recording is in, before anything else is made from it: background
 noise, music and echo are removed and the voice is kept. It works on each `<time>-<name>.wav`, never on the backup, so the multitrack WAV and the mono mix are both made from clean
@@ -528,6 +557,14 @@ more than two outputs show a pair list right of them (and of **Guest headphones*
 plays the same mono sound on that pair only, 1-2 unless you pick another pair or **All
 channels**.
 
+**Headphone volume**, under **Headphones**, is the computer's own volume for the Headphones
+device: the same level the volume keys and the system's sound settings change, so it stays set
+after the app closes. The app does not change its sound to do it. On a Mac it is the device's
+volume, on Windows the output's volume, and on Linux the PipeWire output's volume (through
+`wpctl`, which comes with PipeWire's WirePlumber). A device the computer cannot turn up or down,
+such as many audio interfaces and HDMI outputs, shows the slider grayed out: use the device's
+own knob.
+
 If the microphone or headphones in use are unplugged during a call, the call goes on with the
 system's default and the You card says so in orange; once the chosen card is plugged in again,
 the call goes back to it. Calls send 48 kHz mono voice, encoded with Opus.
@@ -538,9 +575,11 @@ the call goes back to it. Calls send 48 kHz mono voice, encoded with Opus.
 Call. Its cards are **General**,
 **Sound**, **Call**, **Subtitles**, **License** and **About**.
 
-- **General**: **Theme** (Auto, Dark, Light; Auto follows the system), **Save folder** (where
-  recordings go), and **Debug log**, which writes each call step's result, time and levels to
-  `aicall.log`; **Open File** opens the log.
+- **General**: **Theme** (Auto, Dark, Light; Auto follows the system), **Text size**
+  (Small, Default, Large, Larger: everything in the window grows or shrinks together, and a
+  larger size makes the window bigger to fit), **Save folder** (where recordings go), and
+  **Debug log**, which writes each call step's result, time and levels to `aicall.log`; **Open
+  File** opens the log.
 - **Sound**: **High-pass filter**, which takes out rumble below the voice from your microphone
   before anything else, and **Compression** (2:1, ceiling -3 dB, off to start), one switch for
   every seat of a call you host, applied to each person's own track.
