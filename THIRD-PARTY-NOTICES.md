@@ -8,7 +8,7 @@ aiCall is built with the open source software listed below. Each build carries t
 
 The Voice Isolator model used by Clean Audio, and the Cohere Transcribe 2 models (Apache 2.0) and OpenAI's Whisper Large v3 (MIT) used for subtitles, are not part of the download. The app fetches them when they are needed; their licenses are listed under Credits in the [README](README.md#credits), and the Cohere and Voice Isolator notices are below.
 
-This list is for aiCall 0.6.4 and has 464 entries.
+This list is for aiCall 0.6.7 and has 464 entries.
 
 | Component | Version | License | Used on |
 |---|---|---|---|
