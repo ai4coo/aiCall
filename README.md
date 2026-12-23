@@ -22,10 +22,6 @@ one. The subtitles use the same GPU and are made only on a GPU. There is no CUDA
 <!-- toc -->
 **Contents**
 
-- [What's new in 0.6](#whats-new-in-06)
-- [What's new in 0.5.9.1](#whats-new-in-0591)
-- [What's new in 0.5.9](#whats-new-in-059)
-- [What's new in 0.5.8](#whats-new-in-058)
 - [Install](#install)
   - [Pre-release limitation: Windows with Secure Boot on](#pre-release-limitation-windows-with-secure-boot-on)
 - [The window](#the-window)
@@ -39,67 +35,6 @@ one. The subtitles use the same GPU and are made only on a GPU. There is no CUDA
 - [License](#license)
 - [Credits](#credits)
 <!-- /toc -->
-
-## What's new in 0.6
-
-The full list is in the [release notes](https://github.com/ai4coo/aiCall/releases).
-
-- **A light beside each person's Noise Gate** shows red while the gate fades their sound out and
-  gray while the sound passes. The Noise Gate goes from -50 to -30 dB and starts at -40 dB.
-- **Call audio no longer turns garbled after a short dropout:** the playback buffer waits a
-  little longer when the sound runs dry.
-- **Record shows a running timer** at the right of its row; after Stop it shows the take's length.
-- **Settings > Text size** (Small, Default, Large, Larger) grows or shrinks everything in the
-  window, and the window fits itself to the size.
-- **Headphone volume** row, combined subtitles named `<time>-mono.srt` with Merged Mono, a
-  **File Cleanup** setting, and the silent microphone warnings are gone.
-
-## What's new in 0.5.9.1
-
-- **Subtitles need a GPU:** on a computer without a graphics card or a strong built-in GPU,
-  Settings, **Subtitles** is grayed out and off, with the note "No GPU found".
-
-## What's new in 0.5.9
-
-- **Subtitles for call recordings:** after each recording, an `.srt` for each person and one
-  with everyone, made on this computer by speech to text. Turn it on or off, and download the
-  model ahead of time, in Settings, **Subtitles**. It needs a GPU (a Mac, a graphics card or a
-  strong built-in GPU). See [Calls](#calls).
-- **Call several waiting guests** from the same **Call a guest** row.
-
-## What's new in 0.5.8
-
-The full list is in the [release notes](https://github.com/ai4coo/aiCall/releases).
-
-- **Call chat:** text chat under the sessions list for the host and every guest, up to 1,000
-  characters a message, with clickable web links. It fills the room left in the window and is
-  saved with each recording as `<time>-chat.txt`. See [Calls](#calls).
-- **Call a guest / Wait for host:** when the host can't be reached from the Internet, the guest
-  waits and the host calls it, so only one of the two computers needs an open port.
-- **Port 7171 by default:** Host uses UDP port 7171, or a random port when 7171 is taken; **Use
-  my own port** in Settings starts at 7171 too.
-- **Kick** sits right of each guest's name. A kicked Local guest, App Input or Browser Input has
-  its switch turned off, so it can be turned on again.
-- **Fold the call cards:** an arrow on the **Host a call** and **Join a call** headings folds the
-  card while the call goes on. **Record** folds the Host card and **Stop** opens it again.
-- **Switch microphone and headphones mid-call,** even while recording, without dropping. If one is
-  unplugged, the call falls back to the system default and goes back when it returns.
-- **Channel list for audio interfaces:** an interface with more than two inputs shows a channel
-  list right of the microphone, with the interface's own channel names on a Mac (for example
-  "5: Analog 1"). Only that channel is heard (channel 1 to start), so the interface's other inputs
-  and loopback channels never reach the call. **Headphones** on such an interface get a pair list
-  the same way (1-2 to start, or All channels): the call plays on that pair only, for example 3-4
-  when your headphones are fed from outputs 3 and 4. Both are kept for each device and can be
-  changed during a call.
-- **No more stuck takes:** a guest's recording that makes no progress for 60 seconds after Stop
-  is taken from the host's call copy instead.
-- **One Compression switch** in Settings, Sound, for every seat (still applied to each person's
-  own track). **Noise Gate** starts at -40 dB.
-- **Meters** for App Input and Browser Input show the app's sound before Mute, so they move while
-  muted. The **Record** light in the bottom row blinks while a call is recorded, and **Open
-  folder** opens the last recording again.
-- **New release files:** Windows comes as a zipped MSI and Linux as a Vulkan deb. See
-  [Install](#install).
 
 ## Install
 
@@ -197,8 +132,8 @@ Once the call is going, the arrow at the right end of the **Host a call** headin
 to its Host row, as turning Host off would, but the call keeps going: the addresses, Call a
 guest, App Input, Browser Input, Local guest and the recording rows hide until you press the
 arrow again. Pressing **Record** folds it too, and Stop opens it again. While a take records, a
-timer (H:MM:SS) at the right of the Record row shows how long it has run; after Stop it shows the
-take's length. A guest's **Join a call** card has the same
+timer (H:MM:SS) at the right of the Record row shows how long it has run (paused time left out);
+after Stop it shows the take's length. A guest's **Join a call** card has the same
 arrow while in a call. Each card opens again when its call ends.
 
 Behind a router the address shown is the outside (Internet) address. On the same local network,
@@ -337,7 +272,7 @@ and mute only itself. The names show in full, up to 40 characters. A muted sessi
 one **Mute**, linked between the host and that session: either side can turn it on or off, the
 last change wins, and both see the same. Everyone who joins the host's call (remote callers, App
 Input, Browser Input and the Local guest) starts muted: the host, or the guest itself, turns
-**Mute** off once they are ready. The host's own row starts open. The **Status** light beside each name shows
+**Mute** off once they are ready. The host's own row starts open. During a call the **spacebar** turns your own **Mute** on and off, on any tab, except while you are typing in a text box. The **Status** light beside each name shows
 the share of its sound packets lost in the last minute: green under 4%, yellow from 4% to 15%, red
 over 15%, and red at once after a second with no sound at all. Hovering over it shows
 the numbers: packets lost, the round trip to the host, jitter (how unevenly packets arrive)
@@ -420,6 +355,17 @@ guest leaves or gives up), the host stops waiting and uses that guest's call cop
 still finishes; the take's note says so. A guest the host heard nothing of is left out, with a
 note.
 
+**‖ Pause** beside Stop (host only) pauses the take without ending it: the call goes on as
+before, the timer holds still and the button reads **● Resume**, and the others see "Recording
+paused". Nothing said while paused is kept in any file on any computer: every recording,
+`<time>-<name>-backup.wav` included, along with the call copies and the incoming copies, gets
+silence for the paused time, so they keep their length and line up (the copies of the call as
+heard stay silent for half a second after Resume too, for sound still on its way). The finished
+files (each `<time>-<name>.wav`, the multitrack, mono and MP3 files, and the subtitles) leave
+the paused time out altogether, cut from each voice at the same moment. A guest on an app
+version from before Pause still records itself while paused; its finished files are cut as
+usual, but its own backup keeps that time, and the take's note names it. Stop while paused ends the take as usual.
+
 Hanging up (turning **Join** off) is grayed out while recording, and after Stop until the recordings are safe: for a
 guest until the host has its recording, and for the host (with Host off) until every guest's
 recording is saved. A guest whose recording could not be sent after five tries may hang up; its
@@ -444,7 +390,8 @@ recording started):
   `<time>-<name> 3-backup.wav`, since macOS treats differently written forms of a letter as
   one file name;
 - `<time>-<name>.wav` for each session: the finished voice. It starts as a copy of its backup (a
-  file of its own, never read-only even when the backup is), then Clean Audio (when on), that
+  file of its own, never read-only even when the backup is) with the paused parts left out, then
+  Clean Audio (when on), that
   session's Noise Gate and Compression as they were during the recording, and Normalize Loudness
   (when on) are applied to it, in that order;
 - `<time>-<name>.srt` for each session, with **Subtitles** on in Settings: what that person
@@ -483,6 +430,11 @@ after Stop is saved, subtitles included: with Merged Mono on, `<time>-mono.mp3` 
 person's `<time>-<name>.wav` and `.srt` are kept and only the backups and call copies are
 deleted. Nothing is deleted when a file to keep was not saved (for example, the subtitles
 failed), and the Call tab says so. Off keeps every file, as before.
+On a remote guest's computer, File Cleanup deletes the guest's two files of the take (its own
+`<time>-<name>-backup.wav` and the call as it heard it, `<time>-<name>-incoming.wav`) only
+after the host confirms the whole recording arrived and checks out, and then deletes the take's
+folder (named for the recording's date and time) when nothing else is in it. If the upload
+fails, both files stay.
 **Clean Audio** (off to start) runs each person's recording, the host's own included, through
 the Voice Isolator once every recording is in, before anything else is made from it: background
 noise, music and echo are removed and the voice is kept. It works on each `<time>-<name>.wav`, never on the backup, so the multitrack WAV and the mono mix are both made from clean
@@ -565,6 +517,11 @@ volume, on Windows the output's volume, and on Linux the PipeWire output's volum
 such as many audio interfaces and HDMI outputs, shows the slider grayed out: use the device's
 own knob.
 
+**Mic in Headphones**, under **Headphone volume** (off to start), plays your own microphone
+straight into your headphones, raw, while you host or are in a call, so you can hear how long the
+trip takes: the row shows **Delay about N ms** while it plays. It is for your own seat only, never
+the Local guest's, and has no echo handling, so use it with headphones.
+
 If the microphone or headphones in use are unplugged during a call, the call goes on with the
 system's default and the You card says so in orange; once the chosen card is plugged in again,
 the call goes back to it. Calls send 48 kHz mono voice, encoded with Opus.
@@ -579,7 +536,8 @@ Call. Its cards are **General**,
   (Small, Default, Large, Larger: everything in the window grows or shrinks together, and a
   larger size makes the window bigger to fit), **Save folder** (where recordings go), and
   **Debug log**, which writes each call step's result, time and levels to `aicall.log`; **Open
-  File** opens the log.
+  File** opens the log. It stays one file: lines older than 30 days are let go, and once it passes
+  1 MB its oldest lines go.
 - **Sound**: **High-pass filter**, which takes out rumble below the voice from your microphone
   before anything else, and **Compression** (2:1, ceiling -3 dB, off to start), one switch for
   every seat of a call you host, applied to each person's own track.
@@ -593,10 +551,14 @@ Call. Its cards are **General**,
   is grayed out too, with the note "The device is set to the CPU", and no subtitles are made; it
   keeps its setting for when the GPU is used again. While
   it is on, **Speech-to-text model** shows the model and whether it is downloaded, with
-  **Download** (and **Cancel** while it downloads). The model is **Cohere 2B (Faster/Accurate)** (4.3 GB, the
+  **Download** (and **Cancel** while it downloads). The model is **Cohere 2B (Best English)** (4.3 GB, the
   most accurate); both Cohere models download by themselves while Subtitles is on (Cohere Nano,
   915 MB, first), and Nano makes the subtitles until 2B is downloaded. A model is fetched once.
-  A language Cohere does not write (set in the settings file) uses Whisper Large v3 (translations). The
+  A language Cohere does not write (set in the settings file) uses **Parakeet 0.6B v3 (Fast
+  Non-English)** (2.5 GB) when Parakeet writes it: Bulgarian, Czech, Danish, Estonian, Finnish,
+  Croatian, Hungarian, Lithuanian, Latvian, Maltese, Romanian, Russian, Slovak, Slovenian, Swedish
+  and Ukrainian. Any other language uses Whisper Large v3 (Translate to English). The model it
+  needs is downloaded once, from **Download** or after the first recording. The
   language is found on its own, and the text is tidied (repeated phrases, fillers such as "uh" and "um", doubled
   words).
 - **License** and **About**: the license, the version, build and commit, and Donate.
@@ -677,7 +639,10 @@ licenses, listed in Credits below.
 - **Speech to text (Subtitles):** Cohere Transcribe 2 by Cohere, Apache 2.0
   ([2B](https://huggingface.co/CohereLabs/cohere-transcribe-2.0),
   [Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano); notice in
-  [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)), and for other languages OpenAI's
+  [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)); for 16 more European
+  languages [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) by NVIDIA,
+  licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (converted to 8-bit as
+  it loads; NVIDIA does not endorse aiCall); and for other languages OpenAI's
   [Whisper](https://github.com/openai/whisper) large-v3 (MIT). The app downloads their own
   published weights from Hugging Face, not a copy converted by someone else, and reads them with
   our own engines, written in Rust on ggml.
